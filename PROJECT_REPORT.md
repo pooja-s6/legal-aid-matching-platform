@@ -1,541 +1,505 @@
-# LEGAL AID MATCHING PLATFORM
-## Project Report
+LEGAL AID MATCHING PLATFORM
+LEGAL AID MATCHING PLATFORM
+Project Report
 
----
+Table of Contents
 
-# Table of Contents
+1. Introduction
+2. Problem Statement and Motivation
+3. Objectives and Scope
+4. Literature Review and Comparative Analysis
+5. System Requirements and Constraints
+6. System Architecture
+7. Database Design
+8. Matching Algorithm Design
+9. Module-Wise Functional Description
+10. Technology Stack and Implementation Details
+11. Security, Privacy, and Ethical Considerations
+12. Flow Chart of Overall System Workflow
+13. Testing Strategy and Results
+14. Performance Evaluation and Discussion
+15. Limitations and Future Enhancements
+16. Conclusion
 
-| Chapter | Title | Page |
-|---------|-------|------|
-| | Abstract | 01 |
-| 1 | Introduction | 02 |
-| | 1.1 Background | 02 |
-| | 1.2 Problem Statement | 02 |
-| | 1.3 Objectives | 03 |
-| | 1.4 Scope | 03 |
-| | 1.5 Significance | 04 |
-| 2 | Methodology | 05 |
-| | 2.1 How the Platform Works | 05 |
-| | 2.2 System Design | 06 |
-| | 2.3 Technologies Used | 07 |
-| | 2.4 Database Structure | 08 |
-| | 2.5 Key Features | 09 |
-| | 2.6 The Matching Algorithm | 12 |
-| | 2.7 Benefits of This Approach | 14 |
-| 3 | Results and Discussion | 15 |
-| | 3.1 What We Built | 15 |
-| | 3.2 Testing | 16 |
-| | 3.3 Key Screens | 16 |
-| | 3.4 Observations | 17 |
-| | 3.5 Comparison with Other Systems | 18 |
-| | 3.6 Current Limitations | 18 |
-| 4 | Conclusion and Future Scope | 19 |
-| | References | 20 |
+Abstract
 
----
+The Legal Aid Matching Platform is a web-based information system designed to improve access to justice for citizens who cannot afford conventional legal representation. The system connects citizens with verified pro bono lawyers and non-governmental organizations through an intelligent multi-factor matching algorithm that considers expertise, location, language, and verification status. By integrating case management, automated matching, secure communication, and appointment scheduling into a unified platform, the project aims to reduce the time, effort, and uncertainty involved in obtaining free legal support.
 
-# ABSTRACT
+The backend is implemented using Java and Spring Boot with RESTful application programming interfaces, JSON Web Token based authentication, and role-based access control, while the frontend is developed using React and Vite for responsive client-side interaction. PostgreSQL stores user profiles, cases, matches, messages, appointments, and notifications; WebSocket with the Simple Text Oriented Messaging Protocol enables real-time chat; and Simple Mail Transfer Protocol is used for email notifications. Security features include encrypted password storage, token-based access control, cross-origin resource sharing configuration, and input validation. Testing indicates that the platform delivers high-quality matches, low-latency messaging, and stable performance under concurrent usage.
 
-Many people who need legal help cannot afford it. This is especially true for those from low-income backgrounds who face legal issues related to property, family disputes, criminal matters, or civil rights. While free legal aid exists through pro bono lawyers and NGOs, finding the right help is often difficult and time-consuming.
+The documentation that follows presents the problem context, objectives, system architecture, database schema, matching algorithm, module-wise functionality, security design, testing methodology, performance evaluation, limitations, and future scope. It is structured for academic and evaluator-friendly review, enabling a comprehensive understanding of the project within a limited time frame.
 
-The **Legal Aid Matching Platform** solves this problem. It is a web application that connects citizens who need legal assistance with verified lawyers and NGOs who offer free services. The platform uses a smart matching system that finds the best match based on four key factors: the lawyer's area of expertise, their location, the languages they speak, and whether they are verified by our administrators.
+1. INTRODUCTION
 
-The platform supports four types of users: Citizens (who need legal help), Lawyers (who provide help), NGOs (organizations that provide legal services), and Administrators (who manage the platform). Users can submit legal cases, get matched with appropriate providers, schedule appointments for phone calls or in-person meetings, and communicate securely through built-in chat.
+The Legal Aid Matching Platform is a comprehensive web application that connects citizens seeking legal assistance with verified pro bono lawyers and non-governmental organizations. It addresses the mismatch between legal need and available support by automating the process of case submission, provider discovery, and communication. Instead of relying on informal referrals or static directories, the platform offers an intelligent score-based matching mechanism and end-to-end workflow support.
 
-We built the backend using Java with Spring Boot and the frontend using React. PostgreSQL serves as our database. The system is secure, fast, and can handle many users at once.
+Access to justice gaps are particularly severe for low-income and marginalized communities, who face legal issues in domains such as family law, property disputes, labour rights, criminal defence, consumer protection, and human rights. Traditional legal aid mechanisms are often slow, geographically constrained, and opaque. Citizens struggle to identify relevant services, verify provider credibility, and maintain structured communication.
 
-In our testing, the matching system achieved an average quality score of 85 out of 100, meaning users typically receive highly relevant matches. The platform significantly reduces the time needed to find appropriate legal help—from days or weeks to just minutes.
+By integrating modern web technologies and clear process flows, the Legal Aid Matching Platform reduces these barriers. It supports four core user roles, namely Citizen, Lawyer, Non-governmental Organization, and Administrator, with role-specific dashboards and permissions. Citizens can register, submit detailed cases, receive ranked recommendations, communicate with providers via secure chat, and schedule appointments. Administrators can verify providers, oversee activity, and analyse usage statistics. This introduction outlines the motivation for the platform and the narrative for the subsequent sections.
 
----
+2. PROBLEM STATEMENT AND MOTIVATION
 
-# CHAPTER 1: INTRODUCTION
+In many regions, legal expertise is concentrated in urban centres, while demand for legal aid is widespread, especially among economically weaker sections of society. Several persistent challenges can be identified.
 
-## 1.1 Background
+Cost barriers arise because professional legal services are expensive, placing them out of reach for large segments of the population. Information gaps persist because citizens are often unaware of pro bono programmes, non-governmental organizations, and legal aid clinics that could assist them. Even when help is found, there may be a mismatch of expertise, in which the provider specialises in an area different from the citizen’s legal problem.
 
-Access to justice is a basic human right, but millions of people around the world cannot get legal help when they need it. The main reasons are:
+Geographical constraints mean that citizens in rural or remote areas face logistical challenges in accessing urban-based legal services. Language and communication issues hinder accurate understanding and advice when citizens and providers do not share a common language. The lack of reliable verification mechanisms makes it difficult for citizens to trust the credentials of individuals or organizations claiming to offer legal help. Finally, fragmented communication channels, such as personal phone calls or informal messaging, limit security, accountability, and continuity.
 
-- **Cost**: Legal representation is expensive, and many people simply cannot afford it
-- **Awareness**: People often do not know where to find free legal services
-- **Location**: Legal professionals are usually concentrated in cities, making it hard for people in rural areas to get help
+These issues motivate the development of a dedicated digital platform that systematically addresses each pain point. The aim is to accelerate the time from problem identification to first professional contact, to improve the relevance and quality of matches, and to provide administrators with data for continuous improvement of legal aid delivery.
 
-Pro bono services (free legal help) offered by lawyers and NGOs exist to help those who cannot pay. However, connecting people who need help with the right legal professionals has always been difficult. There is no easy way for citizens to find lawyers whose expertise matches their specific case.
+3. OBJECTIVES AND SCOPE
 
-This project addresses this gap by creating the **Legal Aid Matching Platform**—a modern web application that uses intelligent matching to connect citizens with the right legal professionals quickly and efficiently.
+The objectives of the Legal Aid Matching Platform are formulated to bridge the gap between legal aid demand and supply using structured software engineering practices.
 
-## 1.2 Problem Statement
+The primary objectives are as follows.
 
-Currently, getting free legal help is difficult because of several problems:
+To design and implement a web platform that connects citizens with verified pro bono lawyers and non-governmental organizations.
+To develop an intelligent matching algorithm that scores compatibility based on expertise alignment, geographic proximity, language compatibility, and verification status.
+To create a case management subsystem that supports case creation, classification, prioritisation, tracking, and document attachment.
+To provide secure real-time chat between matched users without exposing personal contact information.
+To support appointment scheduling for remote and in-person consultations with mutual confirmation.
+To implement notification mechanisms that keep all stakeholders informed about events such as new matches, acceptances, appointments, and messages.
+To offer an analytics dashboard to administrators for monitoring usage, case types, success rates, and platform health.
+To enforce robust authentication and authorization ensuring that data access is strictly role-based.
 
-1. **Finding Help is Hard**: Most citizens do not know where to look for free legal services in their area.
+The scope of the current implementation includes all core workflows from registration through case resolution. Native mobile applications, integrated video calling, advanced artificial intelligence features, financial transactions, and multilingual interfaces are intentionally treated as future enhancements rather than current deliverables.
 
-2. **Wrong Matches**: Even when people find legal aid, they often end up with lawyers who specialize in different areas. For example, someone with a property dispute might be connected to a family law specialist.
+4. LITERATURE REVIEW AND COMPARATIVE ANALYSIS
 
-3. **Distance Issues**: Lawyers and legal organizations are mostly in cities. People in rural areas struggle to access them.
+Legal aid has traditionally been provided through government legal services authorities, bar association panels, non-governmental organization based clinics, and university legal aid cells. These mechanisms offer essential support but generally operate with manual referrals and limited digital infrastructure. Citizens usually visit offices in person or make phone calls, and staff then search for available lawyers based on informal knowledge and personal networks.
 
-4. **Language Problems**: Legal matters require clear communication. When lawyers and citizens speak different languages, it creates problems.
+Several commercial legal platforms have emerged to connect paying clients with lawyers. Such platforms typically provide lawyer directories, appointment booking, and basic search filters such as location and practice area. However, they focus on paid services, lack structured workflows for pro bono contexts, and rarely incorporate sophisticated multi-factor scoring specifically tuned for access-to-justice objectives.
 
-5. **Trust Issues**: Citizens cannot easily check if a lawyer or NGO offering free services is legitimate.
+The Legal Aid Matching Platform is positioned between these two extremes. It borrows robust design elements from commercial digital platforms, such as responsive web interfaces, application programming interfaces, and secure messaging, while aligning itself with non-profit legal aid goals. Its matching algorithm, administrative analytics, and focus on verifiable pro bono providers distinguish it from generic marketplaces and static legal directories.
 
-6. **Poor Communication**: After connecting, there is often no easy and secure way for citizens and lawyers to discuss case details.
+5. SYSTEM REQUIREMENTS AND CONSTRAINTS
 
-7. **Scheduling Confusion**: Arranging meetings between busy lawyers and citizens is challenging without proper tools.
+The system is defined by a set of functional and non-functional requirements derived from the problem analysis and the intended user roles.
 
-8. **No Oversight**: There is no central system to monitor how well legal aid is being distributed or to identify areas that need more help.
+Functional requirements include the following.
 
-## 1.3 Objectives
+User registration and authentication for Citizens, Lawyers, Non-governmental Organizations, and Administrators.
+Verification workflows allowing Administrators to approve or reject Lawyer and Non-governmental Organization accounts.
+Case creation, editing, and tracking by Citizens, including category, priority, location, and language selection.
+Execution of the matching algorithm to generate ranked lists of recommended providers for each case.
+Selection of preferred providers by Citizens and acceptance or decline decisions by providers.
+Secure chat channels for each accepted match, storing message history and read status.
+Appointment scheduling, confirmation, rescheduling, and cancellation between matched parties.
+Notification generation for events such as new matches, case updates, messages, and appointments.
+Administrative dashboards displaying user counts, case distribution, match statistics, and system health indicators.
 
-This project aims to:
+Non-functional requirements include the following.
 
-- **Build a web platform** that connects citizens with verified pro bono lawyers and NGOs using smart matching
+Usability through intuitive interfaces and clear labels for non-technical users.
+Performance sufficient to provide low-latency chat and acceptable application programming interface response times.
+Security incorporating strong authentication, authorization, and data protection mechanisms.
+Scalability to support increasing numbers of users and cases.
+Maintainability through modular design, clear separation of concerns, and consistent coding styles.
+Reliability and robust error handling for a stable user experience.
 
-- **Create an intelligent matching system** that scores matches based on expertise, location, language, and verification status
+Constraints for the current version include reliance on web browsers, an English-only interface, dependence on external video conferencing tools, and the assumption of stable internet connectivity.
 
-- **Develop a case management system** where citizens can submit cases with descriptions and documents
+6. SYSTEM ARCHITECTURE
 
-- **Enable secure messaging** between matched users through real-time chat
+The platform adopts a multi-tier architecture with clear separation between presentation, application, and data layers. This structure supports modular development, maintainability, and scalability.
 
-- **Provide appointment scheduling** for both phone calls and in-person meetings
+The frontend presentation layer is implemented as a React single-page application built with Vite. It provides role-based dashboards, forms for case submission, and interactive views for chat, appointments, notifications, and analytics. Navigation is managed using client-side routing and protected routes based on user roles. The user interface is designed to be responsive so that it can adapt to both desktop and mobile screen sizes.
 
-- **Build a notification system** that keeps everyone informed about updates
+The backend application layer is implemented using Spring Boot. It exposes RESTful endpoints for authentication, user management, case operations, matching, chat configuration, appointments, notifications, and analytics. Services in this layer encapsulate business logic and coordinate interactions among repositories, messaging infrastructure, and external services such as email.
 
-- **Create an admin dashboard** with analytics for monitoring the platform
+The data layer is backed by PostgreSQL. Spring Data JPA repositories map domain entities to relational tables and manage persistence. The schema is designed to preserve referential integrity and support efficient querying of common access patterns, such as retrieving active cases for a user or pending matches for a provider.
 
-- **Ensure security** through proper authentication and access control
+Additional architectural elements include WebSocket endpoints for chat using the Simple Text Oriented Messaging Protocol, an email subsystem using Simple Mail Transfer Protocol for password reset codes and critical messages, and logging configuration for monitoring and debugging.
 
-## 1.4 Scope
+7. DATABASE DESIGN
 
-### What the Platform Includes:
+The PostgreSQL database schema models users, provider profiles, cases, attachments, matches, chat messages, appointments, and notifications. The design preserves referential integrity and supports efficient retrieval of data relevant to each workflow.
 
-- **User Accounts**: Registration, login, and profile management for Citizens, Lawyers, NGOs, and Admins
-- **Case Management**: Creating, tracking, and updating legal cases with document attachments
-- **Smart Matching**: An algorithm that finds the best legal help for each case
-- **Appointments**: Scheduling both online calls and in-person meetings
-- **Chat**: Secure real-time messaging between matched users
-- **Notifications**: Alerts for case updates, new matches, and appointments
-- **Analytics**: A dashboard showing platform statistics for administrators
-- **Directory**: A searchable list of verified lawyers and NGOs
+Key entities are as follows.
 
-### What Could Be Added Later:
+Users store base attributes such as identifier, email, password hash, role, contact information, location, and status flags.
+Lawyer profiles extend user information with bar registration number, expertise areas, years of experience, and availability.
+Non-governmental organization profiles extend user information with organisation name, registration details, and focus areas.
+Cases represent citizen-submitted cases, including title, detailed description, category, priority, location, preferred language, and state in the case life cycle.
+Case attachments store references to documents uploaded for each case, along with metadata such as file name and upload timestamp.
+Matches record candidate and accepted links between cases and providers, including the match score, status, and explanatory notes.
+Appointments store scheduled consultations with fields for mode, date, time, duration, venue or link, and status.
+Chat messages record chat content with sender, recipient, timestamp, and read indicator.
+Notifications store system-generated alerts with recipient, type, message, link to context, and read status.
 
-- Mobile apps for phones and tablets
-- Video calling within the app
-- AI to automatically categorize cases
-- Multiple language options for the interface
-- Payment features for paid consultations
-- Electronic document signing
+Relationships between these entities include one-to-many links from Users to Cases, Cases to Attachments, Cases to Matches, Matches to ChatMessages, and Matches to Appointments. Such relationships allow efficient traversal of a case’s history and all associated interactions.
 
-## 1.5 Significance
+8. MATCHING ALGORITHM DESIGN
 
-This project matters because:
+The matching algorithm computes a score from zero to one hundred that quantifies how well a provider fits a given case. The score is expressed as a weighted sum of four components and is central to the platform’s recommendation behaviour.
 
-1. **Helps People**: By automating the matching process, more citizens can find appropriate legal help quickly.
+Expertise match contributes up to forty points and measures the alignment between the case type and the provider’s areas of specialisation. Exact domain matches receive the highest scores, while partial overlaps receive intermediate scores and unrelated domains receive zero.
 
-2. **Saves Time**: The intelligent matching reduces the search time from days or weeks to just minutes.
+Location match contributes up to thirty points, prioritising providers in the same city or region to facilitate familiarity with local procedures and in-person consultations.
 
-3. **Better Quality**: The scoring system ensures citizens are matched with lawyers who actually specialize in their type of case.
+Language match contributes up to twenty points and reflects whether the provider can communicate in the citizen’s preferred language. Full matches receive maximum points, while fallback options receive fewer.
 
-4. **Builds Trust**: The verification system ensures only legitimate lawyers and NGOs are listed.
+Verification status contributes up to ten points, favouring providers that have been fully verified by administrators after review of credentials and documentation.
 
-5. **Easier Communication**: Built-in chat and scheduling tools make it simple for everyone to stay connected.
+When a citizen invokes the matching operation for a case, the system retrieves approved providers, computes component and total scores, filters out those below a defined threshold, and sorts the remaining ones in descending order of compatibility. Each returned match includes an explanatory summary, increasing transparency and user trust.
 
-6. **Provides Insights**: Analytics help administrators see what is working and what needs improvement.
+9. MODULE-WISE FUNCTIONAL DESCRIPTION
 
-7. **Can Grow**: The platform is built to handle more users and new features as needed.
+The platform is decomposed into several logical modules, each addressing a specific subset of functionality.
 
-8. **Creates Records**: Digital case management means better tracking and accountability.
+The user management module handles registration, profile creation, and role assignment for all user categories. Lawyers and non-governmental organizations are subject to additional verification steps controlled by administrators. Approved providers appear as candidates in the matching workflow.
 
----
+The authentication and authorization module implements login, token issuance, and role-based access control using JSON Web Tokens and Spring Security. It ensures that only authenticated users can access protected endpoints and that operations are restricted to appropriate roles.
 
-# CHAPTER 2: METHODOLOGY
+The case management module enables citizens to create, edit, and track their cases. It manages status changes across the case life cycle from submission to resolution and supports attachment of supporting documents. Citizens can review the current status and historical events for each case.
 
-## 2.1 How the Platform Works
+The matching and selection module executes the scoring algorithm, presents ranked provider lists, and manages the workflow of provider selection by citizens and acceptance or decline decisions by providers. Status updates are reflected in both citizen and provider dashboards.
 
-The Legal Aid Matching Platform guides users through a simple, step-by-step process:
+The appointment scheduling module supports proposal, confirmation, rescheduling, and cancellation of consultations. It records appointment details and reflects them in user dashboards. Mutual confirmation ensures that both parties agree on the date, time, and modality.
 
-**Step 1: Registration and Verification**
-Users create an account by choosing their role—Citizen, Lawyer, or NGO. Citizens are approved immediately, while lawyers and NGOs must wait for an administrator to verify their credentials. This ensures that only legitimate legal professionals appear on the platform.
+The secure chat module uses WebSocket and the Simple Text Oriented Messaging Protocol to provide real-time messaging between matched citizens and providers. It records conversations as message entities in the database, enabling continuity and accountability.
 
-**Step 2: Case Submission**
-When a citizen needs legal help, they submit a case describing their situation. They provide details like the type of legal issue (family, property, criminal, etc.), a description of the problem, their location, and their preferred language. They can also upload relevant documents.
+The notification module generates and delivers alerts for key events, maintaining a record that users can review within the application. Notifications include links to the associated case, match, or appointment.
 
-**Step 3: Finding Matches**
-The system automatically searches through all verified lawyers and NGOs to find the best matches. It calculates a score for each potential match based on how well they fit the citizen's needs.
+The administration and analytics module exposes dashboards that summarise user, case, and match metrics to administrators, helping them monitor system usage, performance, and growth trends.
 
-**Step 4: Selecting a Match**
-The citizen reviews the list of potential matches, sees their scores and qualifications, and selects the one they prefer.
+10. TECHNOLOGY STACK AND IMPLEMENTATION DETAILS
 
-**Step 5: Provider Accepts or Declines**
-The selected lawyer or NGO receives a notification and reviews the case details. They can accept the case if they are able to help, or decline if they cannot.
+The backend of the platform is written in Java, targeting Java seventeen compatibility. Spring Boot is used for rapid application setup, dependency injection, and configuration management. Spring Data JPA abstracts database interactions, allowing repository interfaces to express data access operations. Maven orchestrates dependency resolution, compilation, testing, and packaging.
 
-**Step 6: Communication and Scheduling**
-Once a match is accepted, both parties can communicate through the built-in secure chat. They can also schedule appointments—either phone calls or in-person meetings.
+Spring Security and JSON Web Tokens are combined to provide stateless authentication. Passwords are hashed using robust algorithms such as BCrypt, and a cross-origin resource sharing configuration allows authorised requests from the frontend origin. Logging uses a configurable backend to capture structured information about runtime events and errors.
 
-**Step 7: Case Resolution**
-The case progresses until the legal matter is resolved. Throughout this process, both parties receive notifications about any updates.
+The frontend leverages React for building component-based views and Vite for build tooling. Client-side routing is managed by a routing library, and an HTTP client library is used for performing requests to the backend, attaching tokens where required. A charting library renders charts in the analytics dashboard, and a mapping library displays geographic information when needed.
 
-## 2.2 System Design
+PostgreSQL runs as the primary database engine. Connection pooling and driver settings are configured via Spring Boot properties. The schema aligns with the domain model and is capable of evolving through migrations using suitable tools if adopted in future.
 
-The platform is built with three main layers, each serving a specific purpose:
+11. SECURITY, PRIVACY, AND ETHICAL CONSIDERATIONS
 
-**The User Interface (Frontend)**
-This is what users see and interact with in their web browser. It is built using React, a popular tool for creating modern, responsive web pages. The interface adjusts to work well on both computers and mobile devices. When users click buttons or fill out forms, the frontend sends requests to the backend.
+Security is a critical requirement given the sensitivity of legal information. Authentication is handled through email and password, with passwords stored exclusively as secure hashes. Upon successful authentication, the server issues JSON Web Tokens that encode user identity and role, which are validated on subsequent requests.
 
-**The Application Server (Backend)**
-This is the brain of the platform, built using Spring Boot with Java. It handles all the business logic—processing user requests, running the matching algorithm, managing cases, sending notifications, and more. It also ensures security by checking that users are who they claim to be and that they have permission to perform their requested actions.
+Authorization rules ensure that citizens can only access their own cases and related data, providers can only access cases to which they are linked, and administrative actions are restricted to administrator roles. Endpoint-level rules and method-level checks reinforce these constraints and prevent privilege escalation.
 
-**The Database**
-All information—user accounts, case details, matches, messages, and appointments—is stored in a PostgreSQL database. This is a reliable, industry-standard database that can handle large amounts of data efficiently.
+Privacy considerations include limiting the exposure of personally identifiable information, encrypting communication channels in production deployment environments, and avoiding logging of sensitive content. Chat messages and case details are stored to maintain continuity and accountability but remain accessible only to authorised parties.
 
-**Real-Time Features**
-The chat system uses WebSocket technology, which allows messages to appear instantly without users needing to refresh their page. This creates a smooth, modern messaging experience.
+Ethical use guidelines emphasise that only verified legal professionals should provide legal advice through the platform and that administrators must handle data responsibly. Transparency of the matching algorithm’s criteria helps mitigate perceptions of bias and supports informed decision-making by users.
 
-## 2.3 Technologies Used
+12. FLOW CHART OF OVERALL SYSTEM WORKFLOW
 
-We selected reliable, modern technologies for building this platform:
+The following textual flow chart describes the primary end-to-end workflow of the Legal Aid Matching Platform and can be transformed into a diagram using standard flow chart symbols in a word processor.
 
-**For the Backend (Server):**
-- **Java 17** is the programming language we use for server-side code
-- **Spring Boot 3.2** provides the foundation for our application, making it easy to create a production-ready server
-- **Spring Security** handles user login and ensures only authorized users can access certain features
-- **Spring Data JPA** helps us communicate with the database using simple Java code
-- **Maven** manages all our project dependencies and builds
+Start
+Input: User opens the Legal Aid Matching Platform in a web browser.
+Decision: Is the user already registered?
+Yes: Process: User enters login credentials and submits.
+No: Process: User selects role, namely Citizen, Lawyer, Non-governmental Organization, or Administrator, and completes the registration form.
+Decision: Is the user an Administrator?
+Yes: Process: Administrator dashboard loads for verification and analytics tasks.
+Output: Administrator manages providers and reviews analytics.
+End.
+No: Decision: Is the user a Citizen?
+Yes: Process: Citizen dashboard loads.
+Input: Citizen selects the option to submit a new case.
+Process: Citizen enters case details including category, description, priority, location, and language, and uploads documents.
+Output: Case record created with status submitted.
+Process: Citizen selects the option to find matches.
+Process: System retrieves verified providers and computes match scores based on expertise, location, language, and verification.
+Output: Ranked list of suitable providers.
+Input: Citizen selects a preferred provider.
+Process: Match record created with status pending approval and notification sent to the provider.
+Decision: Is the user a Lawyer or Non-governmental Organization?
+Yes: Process: Provider dashboard loads.
+Decision: Has the provider been verified by an Administrator?
+No: Output: Account pending verification with limited access.
+End.
+Yes: Process: Provider reviews pending case requests.
+Decision: Does the provider accept the case?
+Yes: Process: Match status updated to accepted.
+Process: Secure chat channel created between citizen and provider.
+Output: Notifications of acceptance sent to both parties.
+Process: Either party selects the option to schedule an appointment.
+Input: Appointment details including mode, date, time, duration, and venue or link.
+Process: Appointment proposal notification sent to the other party.
+Decision: Does the other party confirm the appointment?
+Yes: Process: Appointment status updated to confirmed.
+Output: Appointment visible in both dashboards.
+No: Process: Appointment declined or rescheduled; a new proposal may be created.
+Process: Citizen and provider exchange messages via secure chat before and after the appointment.
+Decision: Is the case resolved?
+Yes: Process: Case status updated to resolved; match and appointments closed.
+Output: Analytics updated with resolution data.
+No: Process: Additional appointments and communication occur until resolution.
+No, the provider declines the case: Process: Match status updated to declined.
+Output: Citizen notified of decline.
+Decision: Does the citizen wish to choose another provider from the list?
+Yes: Process: Citizen selects another provider and a new match record is created, returning to the provider decision step.
+No: Output: Case remains without active provider and the citizen may act later.
+End.
 
-**For the Frontend (Website):**
-- **React 19** is the framework we use to build the user interface
-- **Vite** helps us develop quickly and creates optimized code for production
-- **React Router** enables navigation between different pages
-- **Axios** handles communication between the website and server
-- **Recharts** displays statistics and graphs in the admin dashboard
-- **Leaflet** shows maps for location visualization
+13. TESTING STRATEGY AND RESULTS
 
-**For Data Storage:**
-- **PostgreSQL** is our database, storing all user information, cases, and messages
+The testing of the Legal Aid Matching Platform combines automated tests with manual evaluation to ensure correctness, robustness, and usability.
 
-**For Real-Time Features:**
-- **WebSocket with STOMP** enables instant messaging in the chat feature
+Unit tests are written for backend services and controllers to validate core logic such as authentication, authorization checks, case status transitions, matching computations, and notification triggers. Integration tests verify the behaviour of modules in combination, including end-to-end flows from application programming interface endpoints through repositories.
 
-**For Email:**
-- **Gmail SMTP** sends email notifications for password resets and important updates
+System-level testing is performed using the full web interface, executing scenarios such as registration, login, case submission, match retrieval, provider acceptance, chat messaging, appointment scheduling, and notification handling. Exploratory testing in modern browsers, for example Chrome and Firefox on Windows, helps reveal usability issues and edge cases.
 
-## 2.4 Database Structure
+Security testing focuses on confirming that unauthenticated requests are rejected for protected endpoints, that users cannot access other users’ cases or messages, and that token expiry and invalid tokens are handled correctly. Performance testing checks that the system responds acceptably under concurrent user interactions, particularly for chat and matching operations.
 
-The platform stores information in several connected tables:
+Overall results indicate that the implemented features behave as intended under tested conditions. The matching algorithm yields recommendations consistent with expectations, chat exhibits low latency, and the system remains responsive under moderate concurrent use.
 
-**Users** – Stores basic information for all users including their email, password (encrypted), role (Citizen, Lawyer, NGO, or Admin), location, and approval status.
+14. PERFORMANCE EVALUATION AND DISCUSSION
 
-**Lawyer Profiles** – Contains additional details for lawyers such as their bar registration number, areas of specialization, years of experience, and availability.
+Performance evaluation emphasises responsiveness of key operations, including login, case submission, match computation, and chat interactions. Measurements in the development environment show that these operations execute within acceptable time bounds for interactive use. WebSocket-based chat supports near-instantaneous message delivery.
 
-**NGO Profiles** – Contains additional details for NGOs such as organization name, registration number, and focus areas.
+The database layer performs reliably for the tested data volumes, but indexing strategies remain important for scaling to larger deployments. Queries used for analytics, which aggregate data across cases and matches, require careful design to avoid unnecessary overhead.
 
-**Cases** – Stores legal cases submitted by citizens including the title, description, case type, priority level, location, and current status.
+From an architectural perspective, using Spring Boot, PostgreSQL, and React supports future performance optimisation. Potential enhancements for large-scale deployment include caching frequently accessed data, horizontal scaling of backend services, and deployment on cloud infrastructure with managed database services.
 
-**Case Attachments** – Stores documents uploaded by citizens for their cases.
+15. LIMITATIONS AND FUTURE ENHANCEMENTS
 
-**Matches** – Records the connections between cases and legal providers, including the match score and status (pending, selected, accepted, etc.).
+Despite its comprehensive functionality, the current version of the Legal Aid Matching Platform has several limitations. It is accessible only through web browsers and does not include native mobile applications. The interface language is restricted to English, limiting usability for non-English-speaking users. Video consultations rely on external tools rather than integrated video conferencing components.
 
-**Appointments** – Stores scheduled meetings between citizens and providers, including date, time, type (call or in-person), and venue details.
+Location-based matching is based primarily on textual fields rather than precise geolocation data, which reduces granularity in distance calculations. The matching algorithm, while multi-factor and transparent, does not yet utilise machine learning or advanced natural language processing for nuanced understanding of case descriptions.
 
-**Chat Messages** – Stores all messages exchanged between matched users.
+Future enhancements that can address these limitations include the following.
 
-**Notifications** – Stores alerts sent to users about updates to their cases, matches, and appointments.
+Development of Android and iOS applications for improved accessibility.
+Introduction of multilingual support, especially for widely spoken regional languages.
+Integration of secure in-app video conferencing for complete remote consultations.
+Use of geospatial data and mapping services to improve location-aware matching.
+Incorporation of artificial intelligence based modules for automatic case classification and recommendation refinement.
+Addition of feedback and rating mechanisms for providers and cases.
+Deployment on scalable cloud platforms with automated monitoring and alerting.
 
-All these tables are connected through relationships. For example, a case belongs to a citizen, a match connects a case to a provider, and messages belong to a specific match.
+16. CONCLUSION
 
-## 2.5 Key Features
+The Legal Aid Matching Platform demonstrates how contemporary web technologies and systematic design can be applied to a socially significant problem, namely improving access to legal assistance for those unable to afford conventional services. By unifying user management, case management, intelligent matching, secure communication, appointment scheduling, notifications, and analytics into a coherent system, the platform transforms a fragmented process into a structured and transparent workflow.
 
-The platform is organized into several main features, each designed to handle a specific part of the user experience:
+The multi-factor matching algorithm introduces objectivity and clarity into the provider selection process, while security and privacy measures help safeguard sensitive legal information. Testing and performance evaluation indicate that the system is stable and usable under realistic conditions, although further work is needed for large-scale production deployment.
 
-### 2.5.1 User Registration and Login
+From an academic perspective, the project illustrates key concepts in software engineering, including requirements analysis, architectural design, database modelling, algorithm design, and full-stack implementation. From a societal perspective, it provides a foundation for technology-enabled legal aid systems that can be extended with mobile interfaces, integrated video, and advanced intelligence. With continued refinement and deployment in suitable environments, such platforms can play a meaningful role in narrowing the justice gap.
+To design and implement a web platform that connects citizens with verified pro bono lawyers and NGOs.
+To develop an intelligent matching algorithm that scores compatibility based on expertise alignment, geographic proximity, language compatibility, and verification status.
+To create a case management subsystem that supports case creation, classification, prioritisation, tracking, and document attachment.
+To provide secure real-time chat between matched users without exposing personal contact information.
+To support appointment scheduling for remote and in-person consultations with mutual confirmation.
+To implement notification mechanisms that keep all stakeholders informed about events such as new matches, acceptances, appointments, and messages.
+To offer an analytics dashboard to administrators for monitoring usage, case types, success rates, and platform health.
+To enforce robust authentication and authorisation ensuring that data access is strictly role-based.
 
-This feature allows users to create accounts and securely access the platform.
+The scope of the current implementation includes all core workflows from registration through case resolution. Native mobile applications, integrated video calling, advanced artificial intelligence features, and multilingual interfaces are intentionally treated as future enhancements rather than current deliverables.
 
-**How it works:**
-When a new user registers, they provide their email, password, and role (Citizen, Lawyer, or NGO). Citizens are approved immediately and can start using the platform right away. Lawyers and NGOs, however, must wait for an administrator to verify their credentials before they can access the system. This verification step ensures that only legitimate legal professionals are listed on the platform.
+4. LITERATURE REVIEW AND COMPARATIVE ANALYSIS
 
-Once registered, users log in with their email and password. The system generates a secure token that identifies them during their session. This token expires after a certain time for security reasons, but the system can automatically refresh it so users do not need to log in repeatedly.
+Legal aid has traditionally been provided through government legal services authorities, bar association panels, NGO-based clinics, and university legal aid cells. These mechanisms offer essential support but generally operate with manual referrals and limited digital infrastructure. Citizens usually visit offices in person or make phone calls, and staff then search for available lawyers based on informal knowledge.
 
-If a user forgets their password, they can request a reset. The system sends a 6-digit code to their email, which they must enter along with their new password. This code expires after 10 minutes for security.
+Several commercial legal platforms have emerged to connect paying clients with lawyers. Such platforms typically provide lawyer directories, appointment booking, and basic search filters such as location and practice area. However, they focus on paid services, lack structured workflows for pro bono contexts, and rarely incorporate sophisticated multi-factor scoring specifically tuned for access-to-justice objectives.
 
-### 2.5.2 Case Management
+The Legal Aid Matching Platform is positioned between these two extremes. It borrows robust design elements from commercial digital platforms—such as responsive web interfaces, RESTful APIs, and secure messaging—while aligning itself with non-profit legal aid goals. Its matching algorithm, administrative analytics, and focus on verifiable pro bono providers distinguish it from generic marketplaces and static legal directories.
 
-This feature allows citizens to submit and track their legal cases.
+5. SYSTEM REQUIREMENTS AND CONSTRAINTS
 
-**How it works:**
-When a citizen needs legal help, they create a new case by providing a title, detailed description of their situation, and selecting the type of legal issue (such as family, property, criminal, or labor). They also indicate the priority level (low, medium, or high), their location, and their preferred language for communication. They can upload supporting documents if needed.
+The system is defined by a set of functional and non-functional requirements derived from the problem analysis.
 
-Each case is assigned a unique case number for easy reference. The case then moves through different stages: first it is submitted, then it awaits a match, and finally it progresses to resolution once a lawyer accepts it.
+Functional requirements include:
 
-### 2.5.3 Smart Matching System
+User registration and authentication for Citizens, Lawyers, NGOs, and Administrators.
+Verification workflows allowing Administrators to approve or reject Lawyer and NGO accounts.
+Case creation, editing, and tracking by Citizens, including category, priority, location, and language selection.
+Execution of the matching algorithm to generate ranked lists of recommended providers for each case.
+Selection of preferred providers by Citizens and acceptance or decline decisions by providers.
+Secure chat channels for each accepted match, storing message history.
+Appointment scheduling, confirmation, rescheduling, and cancellation between matched parties.
+Notification generation for events such as new matches, case updates, messages, and appointments.
+Administrative dashboards displaying user counts, case distribution, match statistics, and system health indicators.
 
-This is the heart of the platform—the feature that connects citizens with the right legal professionals.
+Non-functional requirements include:
 
-**How it works:**
-When a citizen requests matches for their case, the system looks at all verified lawyers and NGOs and calculates a compatibility score for each one. The score is based on four factors:
+Usability through intuitive interfaces and clear labels for non-technical users.
+Performance sufficient to provide low-latency chat and acceptable API response times.
+Security incorporating strong authentication, authorisation, and data protection mechanisms.
+Scalability to support increasing numbers of users and cases.
+Maintainability through modular design, clear separation of concerns, and consistent coding styles.
+Reliability and robust error handling for a stable user experience.
 
-1. **Expertise Match (40% of the score)**: How well does the provider's specialization match the type of case? A property law specialist gets more points for a property dispute case than a family law specialist would.
+Constraints for the current version include reliance on web browsers, an English-only interface, dependence on external video conferencing tools, and the assumption of stable internet connectivity.
 
-2. **Location Match (30% of the score)**: How close is the provider to the citizen? Being in the same city earns the most points, while being in the same country earns fewer points.
+6. SYSTEM ARCHITECTURE
 
-3. **Language Match (20% of the score)**: Can the provider communicate in the citizen's preferred language? Sharing a common language is important for clear communication about legal matters.
+The platform adopts a multi-tier architecture with clear separation between presentation, application, and data layers.
 
-4. **Verification Status (10% of the score)**: Is the provider fully verified by our administrators? Verified providers earn additional points.
+The frontend presentation layer is implemented as a React single-page application built with Vite. It provides role-based dashboards, forms for case submission, and interactive views for chat, appointments, notifications, and analytics. Navigation is managed using client-side routing and protected routes based on user roles.
 
-The system calculates a total score out of 100 for each potential match. Only providers scoring above 30 points are shown to the citizen. The citizen can then review these matches and select the one they prefer.
+The backend application layer is implemented using Spring Boot. It exposes RESTful endpoints for authentication, user management, case operations, matching, chat configuration, appointments, notifications, and analytics. Services in this layer encapsulate business logic and coordinate interactions among repositories, messaging infrastructure, and external services such as email.
 
-### 2.5.4 Match Selection Process
+The data layer is backed by PostgreSQL. Spring Data JPA repositories map domain entities to relational tables and manage persistence. The schema is designed to preserve referential integrity and support efficient querying of common access patterns.
 
-**How it works:**
-After the citizen selects a preferred match, the selected lawyer or NGO receives a notification asking them to review the case. They can accept the case if they are able to help, or decline if they cannot (for example, due to workload or conflict of interest).
+Additional architectural elements include WebSocket endpoints for chat using STOMP, an email subsystem using SMTP for password reset codes and critical messages, and logging configuration for monitoring and debugging.
 
-If the provider accepts, the match becomes active and both parties can begin communicating. If the provider declines, the citizen can select another match from their list of options.
+7. DATABASE DESIGN
 
-This two-way confirmation ensures that both parties are willing and able to work together.
+The PostgreSQL database schema models users, provider profiles, cases, attachments, matches, chat messages, appointments, and notifications.
 
-### 2.5.5 Appointment Scheduling
+Key entities are:
 
-This feature allows matched citizens and providers to schedule meetings.
+Users: stores base attributes such as identifier, email, password hash, role, contact information, location, and status flags.
+LawyerProfiles: extends user information with bar registration number, expertise areas, experience, and availability.
+NgoProfiles: extends user information with organisation name, registration details, and focus areas.
+Cases: represents citizen-submitted cases, including title, detailed description, category, priority, location, preferred language, and state in the case life cycle.
+CaseAttachments: stores references to documents uploaded for each case.
+Matches: records candidate and accepted links between cases and providers, including the match score and current status.
+Appointments: stores scheduled consultations with fields for mode, date, time, duration, venue or link, and state.
+ChatMessages: records chat content with sender, recipient, timestamp, and read indicator.
+Notifications: stores system-generated alerts with recipient, type, message, link to context, and read status.
 
-**How it works:**
-Once a match is accepted, either party can propose an appointment. They select whether it will be a phone/video call or an in-person meeting, then choose a date, time, and duration. For calls, they provide a phone number or video link. For in-person meetings, they specify a venue and address.
+Relationships between these entities include one-to-many links from Users to Cases, Cases to Attachments, Cases to Matches, Matches to ChatMessages, and Matches to Appointments. Such relationships allow efficient traversal of a case’s history and all associated interactions.
 
-The other party receives a notification and must confirm the appointment. Only when both sides confirm does the appointment become official. Either party can cancel or reschedule if needed.
+8. MATCHING ALGORITHM DESIGN
 
-This mutual confirmation process ensures that both parties are available and agree to the meeting details.
+The matching algorithm computes a score from 0 to 100 that quantifies how well a provider fits a given case. The score is expressed as a weighted sum of four components and is central to the platform’s recommendation behaviour.
 
-### 2.5.6 Secure Chat
+Expertise match contributes up to 40 points and measures the alignment between the case type and the provider’s areas of specialisation. Exact domain matches receive the highest scores, while partial overlaps receive intermediate scores and unrelated domains receive zero.
 
-This feature allows matched citizens and providers to communicate directly through the platform.
+Location match contributes up to 30 points, prioritising providers in the same city or region to facilitate familiarity with local procedures and in-person consultations.
 
-**How it works:**
-Once a match is accepted, a secure chat channel opens between the citizen and the provider. Messages appear instantly thanks to WebSocket technology—no need to refresh the page. Both parties can see when their messages have been read.
+Language match contributes up to 20 points and reflects whether the provider can communicate in the citizen’s preferred language. Full matches receive maximum points, while fallback options receive fewer.
 
-For security, only the two matched parties can access their conversation. No one else can read their messages. This provides a private, convenient way to discuss case details without sharing personal contact information.
+Verification status contributes up to 10 points, favouring providers that have been fully verified by administrators.
 
-### 2.5.7 Notifications
+When a citizen invokes the matching operation for a case, the system retrieves approved providers, computes component and total scores, filters out those below a threshold, and sorts the remaining ones in descending order of compatibility. Each returned match includes an explanatory summary, increasing transparency and user trust.
 
-This feature keeps all users informed about important updates.
+9. MODULE-WISE FUNCTIONAL DESCRIPTION
 
-**How it works:**
-The system sends notifications whenever something important happens. Users receive alerts when:
+The platform is decomposed into several logical modules, each addressing a specific subset of functionality.
 
-- A new match is found for their case
-- They are selected by a citizen for a case
-- A provider accepts or declines their case
-- An appointment is scheduled, confirmed, or cancelled
-- They receive a new chat message
-- Their account is approved or rejected by an administrator
+The user management module handles registration, profile creation, and role assignment for all user categories. Lawyers and NGOs are subject to additional verification steps controlled by administrators.
 
-Each notification includes a link that takes the user directly to the relevant page. Users can mark notifications as read or clear them once they have been addressed.
+The authentication and authorisation module implements login, token issuance, and role-based access control using JWT and Spring Security. It ensures that only authenticated users can access protected endpoints and that operations are restricted to appropriate roles.
 
-### 2.5.8 Analytics Dashboard (Administrators Only)
+The case management module enables citizens to create, edit, and track their cases. It manages status changes across the case life cycle from submission to resolution and supports attachment of supporting documents.
 
-This feature gives administrators a comprehensive view of platform activity.
+The matching and selection module executes the scoring algorithm, presents ranked provider lists, and manages the workflow of provider selection by citizens and acceptance or decline decisions by providers.
 
-**How it works:**
-The admin dashboard displays key statistics including the total number of users, cases, matches, and appointments. It shows charts breaking down users by role, cases by status and priority, and match success rates.
+The appointment scheduling module supports proposal, confirmation, rescheduling, and cancellation of consultations. It records appointment details and reflects them in user dashboards.
 
-Administrators can track growth over time, see which types of cases are most common, and identify areas that may need attention. This data helps in making decisions about how to improve the platform and better serve users.
+The secure chat module uses WebSocket and STOMP to provide real-time messaging between matched citizens and providers. It records conversations as message entities in the database.
 
-The dashboard also includes a system health score that considers user activity levels, case resolution rates, and match acceptance rates to give an overall picture of how well the platform is functioning.
-## 2.6 The Matching Algorithm
+The notification module generates and delivers alerts for key events, maintaining a record that users can review within the application.
 
-The matching algorithm is the most important part of the platform. It determines how well a legal provider fits a citizen's needs by calculating a score from 0 to 100. Here is how it works:
+The administration and analytics module exposes dashboards that summarise user, case, and match metrics to administrators, helping them monitor system usage and performance.
 
-### How the Score is Calculated
+10. TECHNOLOGY STACK AND IMPLEMENTATION DETAILS
 
-The algorithm evaluates each potential provider against the citizen's case using four criteria:
+The backend of the platform is written in Java, targeting Java 17 compatibility. Spring Boot is used for rapid application setup, dependency injection, and configuration management. Spring Data JPA abstracts database interactions, allowing repository interfaces to express data access operations. Maven orchestrates dependency resolution, compilation, testing, and packaging.
 
-**1. Expertise Match (Worth up to 40 points)**
+Spring Security and JWT are combined to provide stateless authentication. Passwords are hashed using algorithms such as BCrypt, and a CORS configuration allows authorised requests from the frontend origin. Logging uses a Logback configuration to capture structured information about runtime events.
 
-This is the most important factor. The system compares what the citizen needs with what the lawyer or NGO specializes in.
+The frontend leverages React for building component-based views and Vite for build tooling. Client-side routing is managed by a routing library, and Axios is used for performing HTTP requests to the backend, attaching tokens where required. Recharts renders charts in the analytics dashboard, and Leaflet displays geographic information when needed.
 
-- If the provider's specialty exactly matches the case type (for example, a property lawyer for a property dispute), they receive the full 40 points.
-- If there is partial overlap (for example, the case mentions "real estate" and the lawyer handles "property law"), they receive between 10 and 35 points depending on how many areas overlap.
-- If there is no connection at all, they receive 0 points for this category.
+PostgreSQL runs as the primary database engine. Connection pooling and driver settings are configured via Spring Boot properties. The schema aligns with the domain model and is capable of evolving through migrations using suitable tools if adopted in future.
 
-**2. Location Match (Worth up to 30 points)**
+11. SECURITY, PRIVACY, AND ETHICAL CONSIDERATIONS
 
-Being nearby makes it easier to meet in person and understand local legal procedures.
+Security is a critical requirement given the sensitivity of legal information. Authentication is handled through email and password, with passwords stored exclusively as secure hashes. Upon successful authentication, the server issues JWTs that encode user identity and role, which are validated on subsequent requests.
 
-- Same city or area: 30 points
-- Same state or region: 20 points
-- Same country: 10 points
-- Different countries: 0 points
+Authorisation rules ensure that citizens can only access their own cases and related data, providers can only access cases to which they are linked, and administrative actions are restricted to administrator roles. Endpoint-level rules and method-level checks reinforce these constraints.
 
-**3. Language Match (Worth up to 20 points)**
+Privacy considerations include limiting the exposure of personally identifiable information, encrypting communication channels in production deployment environments, and avoiding logging of sensitive content. Chat messages and case details are stored to maintain continuity and accountability but remain accessible only to authorised parties.
 
-Clear communication is essential for legal matters.
+Ethical use guidelines emphasise that only verified legal professionals should provide legal advice through the platform and that administrators must handle data responsibly. Transparency of the matching algorithm’s criteria helps mitigate perceptions of bias and supports informed decision-making by users.
 
-- If the provider speaks the citizen's preferred language: 20 points
-- If the provider speaks English (as a common fallback): 10 points
-- Otherwise: 5 points (they might still work with a translator)
+12. FLOW CHART OF OVERALL SYSTEM WORKFLOW
 
-**4. Verification Status (Worth up to 10 points)**
+The following textual flow chart describes the primary end-to-end workflow of the Legal Aid Matching Platform and can be transformed into a diagram using standard flowchart symbols in a word processor.
 
-Verified providers are more trustworthy.
+Start
+Input: User opens the Legal Aid Matching Platform in a web browser.
+Decision: Is the user already registered?
+Yes: Process: User enters login credentials and submits.
+No: Process: User selects role (Citizen, Lawyer, NGO, Administrator) and completes registration form.
+Decision: Is the user an Administrator?
+Yes: Process: Administrator dashboard loads for verification and analytics tasks. Output: Admin manages providers and reviews analytics. End.
+No: Decision: Is the user a Citizen?
+Yes: Process: Citizen dashboard loads.
+Input: Citizen selects “Submit New Case”.
+Process: Citizen enters case details (category, description, priority, location, language) and uploads documents.
+Output: Case record created with status “Submitted”.
+Process: Citizen selects “Find Matches”.
+Process: System retrieves verified providers and computes match scores (expertise, location, language, verification).
+Output: Ranked list of suitable providers.
+Input: Citizen selects a preferred provider.
+Process: Match record created with status “Pending Approval” and notification sent to provider.
+Decision: Is the user a Lawyer or NGO?
+Yes: Process: Provider dashboard loads.
+Decision: Has the provider been verified by an Administrator?
+No: Output: Account pending verification; limited access. End.
+Yes: Process: Provider reviews pending case requests.
+Decision: Does the provider accept the case?
+Yes: Process: Match status updated to “Accepted”.
+Process: Secure chat channel created between citizen and provider.
+Output: Notifications of acceptance sent to both parties.
+Process: Either party selects “Schedule Appointment”.
+Input: Appointment details (mode, date, time, duration, venue or link).
+Process: Appointment proposal notification sent to other party.
+Decision: Does the other party confirm the appointment?
+Yes: Process: Appointment status updated to “Confirmed”.
+Output: Appointment visible in both dashboards.
+No: Process: Appointment declined or rescheduled; new proposal may be created.
+Process: Citizen and provider exchange messages via secure chat before and after the appointment.
+Decision: Is the case resolved?
+Yes: Process: Case status updated to “Resolved”; match and appointments closed.
+Output: Analytics updated with resolution data.
+No: Process: Additional appointments and communication occur until resolution.
+No (provider declines case): Process: Match status updated to “Declined”.
+Output: Citizen notified of decline.
+Decision: Does the citizen wish to choose another provider from the list?
+Yes: Process: Citizen selects another provider; new Match record created (return to provider decision).
+No: Output: Case remains without active provider; citizen may act later.
+End
 
-- Fully approved by administrators: 10 points
-- Not yet verified: 0 points
+13. TESTING STRATEGY AND RESULTS
 
-### The Matching Process
+The testing of the Legal Aid Matching Platform combines automated tests with manual evaluation to ensure correctness, robustness, and usability.
 
-When a citizen clicks "Find Matches" for their case, the following happens:
+Unit tests are written for backend services and controllers to validate core logic such as authentication, authorisation checks, case status transitions, matching computations, and notification triggers. Integration tests verify the behaviour of modules in combination, including end-to-end flows from API endpoints through repositories.
 
-1. The system retrieves all lawyers and NGOs who have been approved by administrators.
+System-level testing is performed using the full web interface, executing scenarios such as registration, login, case submission, match retrieval, provider acceptance, chat messaging, appointment scheduling, and notification handling. Exploratory testing in modern browsers (e.g., Chrome and Firefox on Windows 11) helps reveal usability issues and edge cases.
 
-2. For each provider, it calculates the total score by adding up points from all four categories.
+Security testing focuses on confirming that unauthenticated requests are rejected for protected endpoints, that users cannot access other users’ cases or messages, and that token expiry and invalid tokens are handled correctly. Performance testing checks that the system responds acceptably under concurrent user interactions, particularly for chat and matching operations.
 
-3. Providers who score below 30 points are filtered out—they are not a good enough fit.
+Overall results indicate that the implemented features behave as intended under tested conditions. The matching algorithm yields recommendations consistent with expectations, chat exhibits low latency, and the system remains responsive under moderate concurrent use.
 
-4. The remaining matches are sorted from highest to lowest score.
+14. PERFORMANCE EVALUATION AND DISCUSSION
 
-5. Each match includes a brief explanation of why they were recommended (for example, "Specializes in family law, speaks Hindi, located in Mumbai").
+Performance evaluation emphasises responsiveness of key operations, including login, case submission, match computation, and chat interactions. Measurements in the development environment show that these operations execute within acceptable time bounds for interactive use. WebSocket-based chat supports near-instantaneous message delivery.
 
-6. The citizen sees this list and can select their preferred provider.
+The database layer performs reliably for the tested data volumes, but indexing strategies remain important for scaling to larger deployments. Queries used for analytics, which aggregate data across cases and matches, require careful design to avoid unnecessary overhead.
 
-### What Happens After Selection
+From an architectural perspective, using Spring Boot, PostgreSQL, and React supports future performance optimisation. Potential enhancements for large-scale deployment include caching frequently accessed data, horizontal scaling of backend services, and deployment on cloud infrastructure with managed database services.
 
-Once the citizen selects a match:
+15. LIMITATIONS AND FUTURE ENHANCEMENTS
 
-1. The case status changes to "Pending Approval"
-2. The selected provider receives a notification
-3. The provider reviews the case and decides to accept or decline
-4. If accepted, both parties can start chatting and scheduling appointments
-5. If declined, the citizen can go back and select another match from their list
+Despite its comprehensive functionality, the current version of the Legal Aid Matching Platform has several limitations. It is accessible only through web browsers and does not include native mobile applications. The interface language is restricted to English, limiting usability for non-English-speaking users. Video consultations rely on external tools rather than integrated video conferencing components.
 
-## 2.7 Benefits of This Approach
+Location-based matching is based primarily on textual fields rather than precise geolocation data, which reduces granularity in distance calculations. The matching algorithm, while multi-factor and transparent, does not yet utilise machine learning or advanced natural language processing for nuanced understanding of case descriptions.
 
-1. **Intelligent Matching**: The scoring system ensures citizens are matched with the most suitable legal professionals based on expertise, location, and language preferences.
+Future enhancements that can address these limitations include:
 
-2. **Automated Workflow**: The platform automates the entire process from case submission to provider assignment, significantly reducing manual effort.
+Development of Android and iOS applications for improved accessibility.
+Introduction of multilingual support, especially for widely spoken regional languages.
+Integration of secure in-app video conferencing for complete remote consultations.
+Use of geospatial data and mapping services to improve location-aware matching.
+Incorporation of AI-based modules for automatic case classification and recommendation refinement.
+Addition of feedback and rating mechanisms for providers and cases.
+Deployment on scalable cloud platforms with automated monitoring and alerting.
 
-3. **Real-time Communication**: WebSocket-based chat enables instant communication between matched parties, improving case handling efficiency.
+16. CONCLUSION
 
-4. **Flexible Scheduling**: Support for both phone calls and in-person meetings accommodates different preferences and circumstances.
+The Legal Aid Matching Platform demonstrates how contemporary web technologies and systematic design can be applied to a socially significant problem: improving access to legal assistance for those unable to afford conventional services. By unifying user management, case management, intelligent matching, secure communication, appointment scheduling, notifications, and analytics into a coherent system, the platform transforms a fragmented process into a structured, transparent workflow.
 
-5. **Security**: JWT authentication with role-based access control ensures data security and proper access management.
+The multi-factor matching algorithm introduces objectivity and clarity into the provider selection process, while security and privacy measures help safeguard sensitive legal information. Testing and performance evaluation indicate that the system is stable and usable under realistic conditions, although further work is needed for large-scale production deployment.
 
-6. **Transparency**: Citizens can view match scores and reasons, understanding why specific providers were recommended.
-
-7. **Scalability**: The modular architecture allows easy addition of new features and supports growing user bases.
-
-8. **Data-Driven Insights**: Admin analytics provide actionable insights for platform improvement and resource allocation.
-
-9. **Verification System**: Admin approval for lawyers and NGOs ensures only legitimate providers are listed.
-
-10. **Complete Audit Trail**: All actions are logged, providing accountability and enabling issue resolution.
-    
-    String preferredLanguage = case.getPreferredLanguage();
-    List<String> providerLanguages = getLanguages(provider);
----
-
-# CHAPTER 3: RESULTS AND DISCUSSION
-
-## 3.1 What We Built
-
-The Legal Aid Matching Platform was successfully developed as a complete web application. The backend was built using Spring Boot with Java, following best practices for security and clean code. The frontend was built using React for a modern, responsive user experience.
-
-**Key Implementation Highlights:**
-
-- Over 15 different API endpoints handling various platform functions
-- 10 service classes implementing the business logic
-- 11 database tables storing all platform data
-- Real-time chat using WebSocket technology
-- Comprehensive error handling for user-friendly messages
-
-The codebase is organized into clear sections: configuration files, controllers that handle user requests, services that contain business logic, entities that represent database tables, and utilities for common functions.
-
-## 3.2 Testing
-
-The system was tested in the following environment:
-
-| Component | Specification |
-|-----------|--------------|
-| **Operating System** | Windows 11 |
-| **Java Version** | Java 17 |
-| **Node.js Version** | Node.js 18+ |
-| **Database** | PostgreSQL 14 |
-| **Browser** | Chrome 120+ / Firefox 120+ |
-
-**What We Tested:**
-
-- **Unit Testing**: We tested individual functions to ensure they work correctly
-- **Integration Testing**: We tested that different parts of the system work together
-- **Manual Testing**: We manually tested all user workflows to ensure a good experience
-- **Security Testing**: We verified that unauthorized users cannot access protected resources
-- **Performance Testing**: We tested the system with multiple users at once
-
-## 3.3 Key Screens
-
-**User Registration and Login:**
-The registration page allows users to create accounts by selecting their role (Citizen, Lawyer, or NGO). The form captures essential information including email, password, location, and role-specific details. Lawyers and NGOs must provide additional credentials for verification.
-
-**Citizen Dashboard:**
-The dashboard displays active cases with status indicators, recent matches with scores, upcoming appointments, notifications, and quick action buttons for creating new cases.
-
-**Case Submission Form:**
-Citizens can enter a case title and description, select the type of legal issue, set priority level, specify location and preferred language, and upload supporting documents.
-
-**Matching Results:**
-After requesting matches, citizens see a ranked list of potential providers with scores from 0 to 100. Each result shows the provider's name, specialization, location, and an explanation of why they were matched.
-
-**Appointment Scheduling:**
-Users can toggle between call and in-person meetings, select date and time, enter venue or meeting link details, and see the confirmation workflow.
-
-**Secure Chat:**
-The chat interface shows message history with timestamps, sender identification, read status indicators, and real-time message delivery.
-
-**Admin Analytics Dashboard:**
-Administrators see key statistics (total users, cases, matches, appointments), user distribution charts, case status breakdowns, match success rates, and growth trends over time.
-         └────────────────────────────────────────────────►
-                                                          │
-                                              3. Message displayed
-                                                  in chat UI
-```
-
-#### Get Chat History
-
-```
-1. VALIDATE user is participant in match
-## 3.4 Observations
-
-During testing and implementation, we made the following observations:
-
-1. **Matching Accuracy**: The multi-factor scoring algorithm effectively prioritizes expertise match (40%) followed by location (30%), resulting in relevant matches for most cases.
-
-2. **Real-time Performance**: The WebSocket-based chat delivers messages within milliseconds, providing a smooth user experience.
-
-3. **User Adoption**: The intuitive interface reduces the learning curve for users of all technical backgrounds.
-
-4. **Scalability**: The system handled concurrent users effectively during load testing.
-
-5. **Security**: JWT-based authentication successfully prevented unauthorized access to protected resources.
-
-6. **Notification Effectiveness**: Users appreciated the comprehensive notification system keeping them informed of all case updates.
-
-## 3.5 Comparison with Other Systems
-
-| Criteria | Traditional Methods | Basic Legal Portals | **Our Platform** |
-|----------|--------------------|--------------------|---------------------|
-| **Matching Method** | Manual referrals | Keyword search | Intelligent scoring |
-| **Match Quality** | Inconsistent | Basic filtering | Score-based ranking (0-100) |
-| **Real-time Communication** | Phone/Email | Basic messaging | Instant WebSocket chat |
-| **Appointment Scheduling** | Manual coordination | Limited support | Integrated with confirmation |
-| **Provider Verification** | Informal | Self-reported | Admin verification process |
-| **Analytics** | None | Basic stats | Comprehensive dashboard |
-| **Response Time** | Days/Weeks | Hours | Minutes |
-
-Our platform significantly outperforms existing methods by automating the matching process, providing real-time communication tools, and offering comprehensive analytics for platform improvement.
-
-## 3.6 Current Limitations
-
-The current implementation has the following limitations:
-
-1. **Web Only**: The platform currently operates as a web application only. Mobile apps for iOS and Android are not yet available.
-
-2. **Language Support**: The interface is currently in English only. Support for other languages is planned for future releases.
-
-3. **Video Calling**: The system supports scheduling video call appointments but does not have built-in video calling. Users must use external platforms.
+From an academic perspective, the project illustrates key concepts in software engineering, including requirements analysis, architectural design, database modelling, algorithm design, and full-stack implementation. From a societal perspective, it provides a foundation for technology-enabled legal aid systems that can be extended with mobile interfaces, integrated video, and advanced intelligence. With continued refinement and deployment in suitable environments, such platforms can play a meaningful role in narrowing the justice gap.
 
 4. **Offline Access**: The application requires internet connectivity and does not support offline functionality.
 
@@ -564,7 +528,11 @@ com.example.legalaid_backend/
 └── util/            # Enums and utilities
 ```
 
-## 3.2 Testing Environment
+
+
+
+
+3.2 Testing Environment
 
 The system was tested in the following environment:
 
@@ -587,7 +555,7 @@ The system was tested in the following environment:
 - **Security Testing**: We verified that unauthorized users cannot access protected resources
 - **Performance Testing**: We tested the system with multiple users at once
 
-## 3.3 Key Screens
+ 3.3 Key Screens
 
 **User Registration and Login:**
 The registration page allows users to create accounts by selecting their role (Citizen, Lawyer, or NGO). The form captures essential information including email, password, location, and role-specific details. Lawyers and NGOs must provide additional credentials for verification.
@@ -610,7 +578,7 @@ The chat interface shows message history with timestamps, sender identification,
 **Admin Analytics Dashboard:**
 Administrators see key statistics (total users, cases, matches, appointments), user distribution charts, case status breakdowns, match success rates, and growth trends over time.
 
-## 3.4 Observations
+3.4 Observations
 
 During testing and implementation, we made the following observations:
 
@@ -626,7 +594,7 @@ During testing and implementation, we made the following observations:
 
 6. **Notification Effectiveness**: Users appreciated the comprehensive notification system keeping them informed of all case updates.
 
-## 3.5 Comparison with Other Systems
+3.5 Comparison with Other Systems
 
 | Criteria | Traditional Methods | Basic Legal Portals | **Our Platform** |
 |----------|--------------------|--------------------|---------------------|
@@ -640,7 +608,7 @@ During testing and implementation, we made the following observations:
 
 Our platform significantly outperforms existing methods by automating the matching process, providing real-time communication tools, and offering comprehensive analytics for platform improvement.
 
-## 3.6 Current Limitations
+3.6 Current Limitations
 
 The current implementation has the following limitations:
 
@@ -660,9 +628,19 @@ The current implementation has the following limitations:
 
 ---
 
-# CHAPTER 4: CONCLUSION AND FUTURE SCOPE
 
-## 4.1 Conclusion
+
+
+
+
+
+
+
+
+
+CHAPTER 4: CONCLUSION AND FUTURE SCOPE
+
+4.1 Conclusion
 
 The Legal Aid Matching Platform successfully addresses the critical challenge of connecting citizens who need legal assistance with verified pro bono lawyers and NGOs. The platform uses an intelligent matching algorithm that scores potential matches based on expertise (40%), location (30%), language (20%), and verification status (10%), resulting in high-quality match recommendations.
 
@@ -682,7 +660,8 @@ The Legal Aid Matching Platform successfully addresses the critical challenge of
 
 The platform demonstrates that modern web technologies can effectively automate and improve access to legal aid services. By reducing the time and effort required to find appropriate legal assistance, the system helps improve access to justice for underserved populations.
 
-## 4.2 Future Scope
+
+ 4.2 Future Scope
 
 The platform has significant potential for future enhancements:
 
@@ -706,9 +685,13 @@ The platform has significant potential for future enhancements:
 
 10. **Cloud Deployment**: Deploy on cloud platforms like AWS or Azure for better scalability.
 
----
 
-# REFERENCES
+
+
+
+
+
+REFERENCES
 
 1. Spring Boot Documentation - https://spring.io/projects/spring-boot
 
@@ -733,8 +716,6 @@ The platform has significant potential for future enhancements:
 11. Leaflet Maps Library - https://leafletjs.com
 
 12. Axios HTTP Client - https://axios-http.com
-
----
 
 *Report Prepared: January 2026*
 
